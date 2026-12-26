@@ -62,6 +62,16 @@ Page references point to the latest version. Handoff and inbox references specif
 - The list refreshes every two minutes when visible. Manual refresh returns to the list. Pages show up to 24 pinned and recent items. Decisions show up to 12 from the latest 100 pages and a bounded search for decision pages. Older search results use their version timestamps. Handoffs and messages show up to 50 each. These views are bounded and can omit older records.
 - For a missing project, check the marker, the selected terminal and the account on its machine. For reader errors, check Python and server access. The mod requires no Node runtime.
 
+## Moving a running agent
+
+An agent moved between spaces keeps its original process directory. To follow the new space’s folder for that agent, find its terminal address, space ID, live directory and app name with `herdr-app ls` and `hc ls --json`. Apply these labels to that one terminal, replacing the sample values.
+
+```sh
+hc label t7 ai-memory.space=sp123 ai-memory.cwd=/original/path ai-memory.agent=codex
+```
+
+The header shows **Space** while the binding applies. Changing the directory, space or agent restores normal routing. Remove the binding with `hc label t7 ai-memory.space= ai-memory.cwd= ai-memory.agent=`. This changes the sidebar only. It leaves the agent’s process directory and file permissions intact.
+
 ## Development
 
 Run these checks from the repository root. The offline tests use Python 3.11+, Git and Node.js. Herdr's native checker covers initial rendering. [RECIPE.md](RECIPE.md) lists live checks.

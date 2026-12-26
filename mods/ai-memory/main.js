@@ -1,7 +1,7 @@
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { appHome, checking, exec, focused, layout, machines, nextCommand, readTextFile,
-  run, spaces, theme, window } from "herdr";
+  panes, run, spaces, terminals, theme, window } from "herdr";
 
 const sections = {
   memories: ["Memories", "No project pages yet."],
@@ -41,7 +41,17 @@ function target() {
   const machine = address.includes("/") ? address.split("/")[0] : f.pane && !f.shown ? space.machine : null;
   const state = machines().find(m => m.name === machine)?.layout;
   if (state !== "ready") return null;
-  return { machine, cwd: f.cwd, key: JSON.stringify([machine, f.space, f.tab, f.pane, address, f.cwd]) };
+  // A running agent retains its old cwd when parked and kept in another space.
+  // Only a deliberate binding for this terminal, space, agent and cwd opts in.
+  let cwd = f.cwd;
+  const labels = terminals().find(t => t.address === address)?.labels;
+  if (labels?.["ai-memory.space"] === f.space && labels["ai-memory.cwd"] === f.cwd &&
+      !f.shown && machine === space.machine && space.folder?.startsWith("/") &&
+      labels["ai-memory.agent"] && panes().some(p => p.pane === f.pane && p.app === labels["ai-memory.agent"])) {
+    cwd = space.folder;
+  }
+  return { machine, cwd, bound: cwd !== f.cwd,
+    key: JSON.stringify([machine, f.space, f.tab, f.pane, address, f.cwd, cwd]) };
 }
 
 // Run the same isolated reader on each machine. No credentials cross the exec boundary.
@@ -148,7 +158,7 @@ export default class Memory extends View {
         .child(button("close", "Hide AI Memory  ⇧⌘M", () => run("layout.hide", { id: "ai-memory" }))
           .size(26).child(icon("x", t.muted))))
       .child(line(project, t.foreground).font_semibold().text_size(16).tooltip(this.at?.cwd || project))
-      .child(line([data?.scope.workspace, this.at?.machine || "Local", data?.checkout]
+      .child(line([data?.scope.workspace, this.at?.machine || "Local", data?.checkout, this.at?.bound ? "Space" : ""]
         .filter(Boolean).join("  /  "), t.muted).text_size(11.5));
   }
 

@@ -18,11 +18,22 @@ const cx = {
 const host = {
   View: class {}, h_flex: () => view, svg: () => view, checking: () => true,
   focused: () => ({ space: "s", tab: "t", pane: "p", terminal: "a", cwd }),
-  spaces: () => [{ id: "s", machine: null }], machines: () => [{ name: null, layout: "ready" }],
+  terminals: () => [], panes: () => [],
+  spaces: () => [{ id: "s", folder: "/space", machine: null }], machines: () => [{ name: null, layout: "ready" }],
   appHome: () => "/app", readTextFile: async () => "source",
   exec: () => new Promise(resolve => requests.push(data => resolve({code: 0, stdout: JSON.stringify(data)})))
 };
 const {Memory, target} = vm.runInNewContext(source + "\n;({Memory, target})", host);
+host.terminals = () => [{address: "a", labels: {
+  "ai-memory.space": "s", "ai-memory.cwd": "/first", "ai-memory.agent": "codex"
+}}];
+host.panes = () => [{pane: "p", app: "codex"}];
+assert.equal(target().cwd, "/space");
+cwd = "/different";
+assert.equal(target().cwd, "/different");
+cwd = "/first";
+host.panes = () => [{pane: "p", app: null}];
+assert.equal(target().cwd, "/first");
 const mod = new Memory();
 mod.init({}, cx);
 const scope = { workspace: "demo", project: "example" };
