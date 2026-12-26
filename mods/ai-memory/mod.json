@@ -1,0 +1,8 @@
+{
+  "title": "AI Memory",
+  "place": "none",
+  "palette": [
+    { "title": "Toggle AI Memory sidebar", "group": "AI Memory", "command": "layout.toggle", "args": { "id": "ai-memory" }, "words": "memories handoffs decisions inbox" },
+    { "title": "Refresh AI Memory", "group": "AI Memory", "command": "ai-memory.refresh" }
+  ]
+}
